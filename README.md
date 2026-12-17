@@ -1,80 +1,82 @@
-# Smart AI-Powered Magic Mirror
-A smart interactive mirror developed using Raspberry Pi 4 and MagicMirror² with AI voice assistant integration. The system provides real-time information and responds to voice commands, creating an intelligent smart home interface.
+# Smart Mirror with AI Voice Assistant (Raspberry Pi 4)
 
-## Hardware Setup
+A two-way-mirror display built on a **Raspberry Pi 4** running **MagicMirror²**, with a Python **voice assistant** that answers spoken questions through a large language model (Groq API) and replies through a speaker.
 
-![Setup](images/setup.jpg.png)
+![Raspberry Pi](https://img.shields.io/badge/Raspberry_Pi_4-A22846?style=flat&logo=raspberrypi&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
+![Node.js](https://img.shields.io/badge/MagicMirror²-339933?style=flat&logo=nodedotjs&logoColor=white)
 
-## Final Smart Mirror
+<p align="center">
+  <img src="images/mirror.jpg" width="45%" alt="Finished smart mirror" />
+  <img src="images/demo.jpg" width="45%" alt="Mirror in use" />
+</p>
 
-![Mirror](images/mirror.jpg.jpeg)
+## How it works
 
-## Demo
+```
+                    ┌─ MagicMirror² (Node.js) ─ clock, calendar, weather, news on the display
+Raspberry Pi 4 ─────┤
+                    └─ assistant.py (Python) ─ microphone -> speech to text -> Groq LLM -> text to speech -> speaker
+```
 
-![Demo](images/demo.jpg.jpeg)
+**Display (MagicMirror², [`magicmirror/config.js`](magicmirror/config.js))**
 
-## Features
+| Module | Position | Content |
+|---|---|---|
+| clock | top left | time and date (24 h) |
+| calendar | top left | Indian public holidays (Google public calendar) |
+| weather (2x) | top right | current weather and forecast (OpenWeather API key needed) |
+| newsfeed | bottom bar | BBC News RSS |
+| MMM-AssistantMk2 | bottom centre | assistant module |
 
-- Real-time Clock and Date
-- Weather Updates
-- Calendar Integration
-- AI Voice Assistant
-- Voice Command Recognition
-- Auto Boot Functionality
-- Smart Dashboard Interface
-- Raspberry Pi 4 Based System
+**Voice assistant ([`assistant/assistant.py`](assistant/assistant.py))**
 
-## Hardware Used
+1. Listens on the microphone (noise-adjusted, up to 10 s per phrase).
+2. Converts speech to text with Google speech recognition.
+3. Sends the question, with the last few turns of the conversation, to a Groq-hosted LLM, asking for 1-2 line answers.
+4. Speaks the answer with `pyttsx3` and prints it on the console.
+5. Saying **"exit"** stops the assistant.
 
-- Raspberry Pi 4
-- Monitor/Display
-- Two-Way Mirror
-- USB Microphone
-- Speaker + Amplifier
-- Power Supply
+## Hardware
 
-## Software Stack
+| Part | Purpose |
+|---|---|
+| Raspberry Pi 4 | runs MagicMirror² and the assistant |
+| Monitor behind a two-way mirror | the display shows through the mirror |
+| USB microphone | voice input |
+| Speaker + amplifier | voice output |
+| Power supply | Pi and display |
 
-- Raspberry Pi OS
-- MagicMirror²
-- Python
-- Node.js
-- Linux
-- Speech Recognition
-- AI API Integration
+<p align="center">
+  <img src="images/setup.png" width="45%" alt="Hardware setup" />
+  <img src="images/setup2.jpg" width="45%" alt="Hardware setup, second view" />
+</p>
 
-## Working
+## Setup
 
-1. System boots automatically.
-2. MagicMirror dashboard launches.
-3. User says "Hello Mirror".
-4. Voice assistant activates.
-5. User asks a question.
-6. AI processes the request.
-7. Response is delivered through the speaker.
+**1. MagicMirror²**: install it on Raspberry Pi OS (see the [MagicMirror² documentation](https://docs.magicmirror.builders/)), then copy [`magicmirror/config.js`](magicmirror/config.js) to `~/MagicMirror/config/config.js` and put your own OpenWeather API key and location in the two weather modules.
 
-## Project Architecture
+**2. Voice assistant**
 
-User Voice
-↓
-Microphone
-↓
-Speech Recognition
-↓
-AI Processing (API)
-↓
-Response Generation
-↓
-Speaker Output
+```bash
+cd assistant
+pip install -r requirements.txt          # SpeechRecognition, pyttsx3, groq, PyAudio
+export GROQ_API_KEY="your-key"           # from console.groq.com; never commit it
+export GROQ_MODEL="a-current-groq-chat-model"   # see console.groq.com/docs/models
+python assistant.py
+```
 
-## Future Enhancements
+> Groq retires models over time. The model used originally (`llama3-70b-8192`) was shut down in 2025, so the model is now set with `GROQ_MODEL` instead of being fixed in the code.
 
-- Face Recognition
-- Gesture Control
-- Smart Home Automation
-- Personalized User Profiles
-- Computer Vision Features
+## Repository layout
 
-## Author
-Pawan Singh
-Electronics and Communication Engineer
+```
+assistant/assistant.py       voice assistant (speech -> LLM -> speech)
+assistant/requirements.txt   Python packages
+magicmirror/config.js        MagicMirror² configuration (API keys removed)
+images/                      photos of the build and the finished mirror
+```
+
+## Possible extensions
+
+Wake word instead of continuous listening, face recognition for per-user content, gesture control, smart-home control.

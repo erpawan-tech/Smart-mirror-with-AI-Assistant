@@ -3,10 +3,16 @@ import pyttsx3
 from groq import Groq
 import os
 
-# Groq API Client
+# Groq API Client (key and model come from environment variables, never from the code)
 client = Groq(
     api_key=os.getenv("GROQ_API_KEY")
 )
+
+# Groq retires models from time to time (llama3-70b-8192, used originally, was shut down
+# in 2025). Pick a current chat model from https://console.groq.com/docs/models
+MODEL = os.getenv("GROQ_MODEL")
+if not MODEL:
+    raise SystemExit("Set GROQ_MODEL to a current Groq chat model (see console.groq.com/docs/models)")
 
 # Speech Recognition
 recognizer = sr.Recognizer()
@@ -82,7 +88,7 @@ while True:
     try:
 
         response = client.chat.completions.create(
-            model="llama3-70b-8192",
+            model=MODEL,
             messages=messages
         )
 
