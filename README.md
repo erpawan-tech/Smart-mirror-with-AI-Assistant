@@ -80,3 +80,7 @@ images/                      photos of the build and the finished mirror
 ## Possible extensions
 
 Wake word instead of continuous listening, face recognition for per-user content, gesture control, smart-home control.
+
+## License
+
+[MIT](LICENSE) (c) 2026 Pawan Singh.
